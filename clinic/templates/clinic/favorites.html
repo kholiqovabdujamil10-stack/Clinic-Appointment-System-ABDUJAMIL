@@ -1,0 +1,64 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}Избранные врачи | Clinic{% endblock %}
+
+{% block content %}
+
+<section class="favorites-section">
+
+    <div class="favorites-heading">
+        <span>ВАШ ВЫБОР</span>
+        <h1>Избранные врачи</h1>
+        <p>Здесь находятся врачи, которых вы сохранили.</p>
+    </div>
+
+    <div class="favorites-grid">
+
+        {% for favorite in favorites %}
+
+        <div class="favorite-card">
+
+            {% if favorite.doctor.image %}
+            <img src="{{ favorite.doctor.image.url }}" alt="{{ favorite.doctor.name }}">
+            {% else %}
+            <div class="favorite-no-image">✚</div>
+            {% endif %}
+
+            <div class="favorite-content">
+
+                <span class="favorite-specialization">
+                    {{ favorite.doctor.specialization_id.name }}
+                </span>
+
+                <h3>{{ favorite.doctor.name }}</h3>
+
+                <p>Опыт работы: {{ favorite.doctor.experience }} лет</p>
+
+                <a href="{% url 'doctor_detail' favorite.doctor.id %}" class="favorite-button">
+                    Подробнее о враче →
+                </a>
+
+                <a href="{% url 'add_favorite' favorite.doctor.id %}" class="remove-favorite">
+                    ❤️ Удалить из избранного
+                </a>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="favorites-empty">
+            <div>♡</div>
+            <h3>Пока здесь пусто</h3>
+            <p>Добавьте понравившихся врачей в избранное.</p>
+            <a href="{% url 'home' %}">Найти врача</a>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

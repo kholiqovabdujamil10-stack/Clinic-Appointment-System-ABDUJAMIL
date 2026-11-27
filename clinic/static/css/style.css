@@ -2616,3 +2616,152 @@ img {
     height: 250px;
     object-fit: contain;
 }
+
+.favorites-section {
+    max-width: 1200px;
+    margin: 50px auto;
+    padding: 20px;
+}
+
+.favorites-heading {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.favorites-heading span {
+    color: #269b91;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.favorites-heading h1 {
+    font-size: 36px;
+    color: #183b50;
+    margin: 10px 0;
+}
+
+.favorites-heading p {
+    color: #777;
+}
+
+.favorites-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 25px;
+}
+
+.favorite-card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    transition: 0.3s;
+}
+
+.favorite-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.favorite-card img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+}
+
+.favorite-no-image {
+    height: 220px;
+    background: #e8f5f3;
+    color: #269b91;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 60px;
+}
+
+.favorite-content {
+    padding: 20px;
+}
+
+.favorite-specialization {
+    color: #269b91;
+    font-size: 13px;
+}
+
+.favorite-content h3 {
+    color: #183b50;
+    margin: 10px 0;
+}
+
+.favorite-content p {
+    color: #777;
+    font-size: 14px;
+}
+
+.favorite-button,
+.remove-favorite {
+    display: block;
+    text-align: center;
+    padding: 12px;
+    border-radius: 8px;
+    text-decoration: none;
+    margin-top: 12px;
+}
+
+.favorite-button {
+    background: #269b91;
+    color: white;
+}
+
+.remove-favorite {
+    background: #fff0f0;
+    color: #dc5555;
+}
+
+.favorite-button:hover {
+    background: #1d8179;
+}
+
+.remove-favorite:hover {
+    background: #ffe0e0;
+}
+
+.favorites-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.favorites-empty div {
+    font-size: 65px;
+    color: #269b91;
+}
+
+.favorites-empty h3 {
+    color: #183b50;
+}
+
+.favorites-empty p {
+    color: #777;
+}
+
+.favorites-empty a {
+    display: inline-block;
+    background: #269b91;
+    color: white;
+    text-decoration: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    margin-top: 15px;
+}
+
+@media (max-width: 600px) {
+    .favorites-heading h1 {
+        font-size: 28px;
+    }
+
+    .favorites-section {
+        padding: 15px;
+    }
+}

@@ -71,3 +71,7 @@ class Review(models.Model):
 
     def __str__(self):
         return f'{self.patient.username} - {self.doctor.name}'
+    
+class Favorite(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    doctor = models.ForeignKey(Doctor, on_delete=models.CASCADE)

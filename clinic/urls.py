@@ -22,5 +22,8 @@ urlpatterns = [
     path('profile/edit/', change_profile, name='edit_profile'),
     
     path('doctor-profile/appointment/<int:pk>/status/', change_appointment_status, name='change_appointment_status'),
-    path('doctor/<int:pk>/review/', add_review, name='add_review')
+    path('doctor/<int:pk>/review/', add_review, name='add_review'),
+    
+    path('favorite/<int:pk>/', add_favorite, name='add_favorite'),
+    path('favorites/', my_favorites, name='my_favorites')
 ]

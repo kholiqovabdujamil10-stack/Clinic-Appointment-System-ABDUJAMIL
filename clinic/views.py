@@ -8,21 +8,28 @@ from datetime import datetime
 from random import randint
 from .models import *
 
+# Create your views here.
 
 def registration(request):
     if request.method == 'POST':
         username = request.POST['username']
         email = request.POST['email']
         password = request.POST['password']
+        
         if User.objects.filter(username=username).exists():
             return redirect('registration')
+        
         if User.objects.filter(email=email).exists():
             return redirect('registration')
 
         user = User.objects.create_user(username=username, email=email, password=password, is_active=False)
         code = str(randint(100000, 999999))
         EmailConfirm.objects.create(user=user, code=code)
-        send_mail('Confirm email', f'Your code: {code}', [email])
+        send_mail(
+            'Confirm email',
+            f'Your code: {code}',
+            [email]    
+        )
         
         return redirect('confirm_email')
     
@@ -37,13 +44,16 @@ def confirm_email(request):
 
         if user:
             code = EmailConfirm.objects.filter(user=user, code=entered_code).first()
+            
             if code:
                 user.is_active = True
                 user.save()
                 code.delete()
                 login(request, user)
                 return redirect('profile')
+            
         return redirect('confirm_email')
+    
     return render(request, 'clinic/confirm_email.html')
 
 
@@ -52,10 +62,13 @@ def login_user(request):
         username = request.POST['username']
         password = request.POST['password']
         user = authenticate(request, username=username, password=password)
+        
         if user:
             login(request, user)
+        
             if user.groups.filter(name='Doctors').exists():
                 return redirect('doctor_profile')
+        
             return redirect('profile')
         return redirect('login')
     return render(request, 'clinic/login.html')
@@ -79,16 +92,16 @@ def home(request):
     search = request.GET.get('query', '')
     specialization = request.GET.get('specialization')
     sort = request.GET.get('sort', '')
-
     if search:
         doctors = doctors.filter(Q(name__icontains=search) | Q(description__icontains=search))
     if specialization:
         doctors = doctors.filter(specialization_id_id=specialization)
-
     if sort == 'experience':
         doctors = doctors.order_by('-experience')
+        
     elif sort == 'experience_low':
         doctors = doctors.order_by('experience')
+        
     return render(request, 'clinic/home.html', {'doctors': doctors, 'specializations': specializations, 'query': search, 'selected_specialization': specialization, 'sort': sort})
 
 
@@ -100,17 +113,17 @@ def doctor_info(request, pk):
 
 def create_appointment(request, pk):
     doctor = get_object_or_404(Doctor, pk=pk)
+    
     if request.method == 'POST':
-        date = request.POST.get('appointment_date', '').strip()
-        reason = request.POST.get('reason', '').strip()
+        date = request.POST.get('appointment_date', '')
+        reason = request.POST.get('reason', '')
         if not date or not reason:
             return render(request, 'clinic/book_appointment.html', {'doctor': doctor, 'error': 'Заполните все поля!'})
-        try:
-            date = datetime.strptime(date, '%Y-%m-%dT%H:%M')
-        except ValueError:
-            return render(request, 'clinic/book_appointment.html', {'doctor': doctor, 'error': 'Неправильный формат даты!'})
+        
+        date = datetime.strptime(date, '%Y-%m-%dT%H:%M')
         if Appointment.objects.filter(doctor_id=doctor, appointment_date=date, status__in=['Pending', 'Confirmed']).exists():
             return render(request, 'clinic/book_appointment.html', {'doctor': doctor, 'error': 'Это время уже занято!'})
+        
         Appointment.objects.create(patient_id=request.user, doctor_id=doctor, appointment_date=date, reason=reason)
         return redirect('my_appointments')
     return render(request, 'clinic/book_appointment.html', {'doctor': doctor})
@@ -126,6 +139,7 @@ def show_appointments(request):
 
     if status:
         appointments = appointments.filter(status=status)
+        
     return render(request, 'clinic/my_appointments.html', {'appointments': appointments, 'data': search, 'status': status})
 
 
@@ -168,6 +182,7 @@ def change_profile(request):
 def doctor_profile(request):
     if not request.user.groups.filter(name='Doctors').exists():
         return redirect('home')
+
     doctor = get_object_or_404(Doctor, user=request.user)
     appointments = Appointment.objects.filter(doctor_id=doctor)
 
@@ -181,11 +196,14 @@ def change_appointment_status(request, pk):
 
     doctor = get_object_or_404(Doctor, user=request.user)
     appointment = get_object_or_404(Appointment, pk=pk, doctor_id=doctor)
+
     if request.method == 'POST':
         status = request.POST['status']
+        
         if status in ['Confirmed', 'Cancelled']:
             appointment.status = status
             appointment.save()
+
     return redirect('doctor_profile')
 
 
@@ -203,7 +221,7 @@ def edit_doctor(request):
 
         if request.FILES.get('image'):
             doctor.image = request.FILES['image']
-
+        
         doctor.save()
         return redirect('doctor_profile')
 
@@ -214,9 +232,27 @@ def edit_doctor(request):
 @login_required
 def add_review(request, pk):
     doctor = get_object_or_404(Doctor, pk=pk)
+    
     if request.method == 'POST':
         rating = request.POST['rating']
         text = request.POST['text']
+        
         if rating in ['1', '2', '3', '4', '5'] and text:
             Review.objects.create(patient=request.user, doctor=doctor, rating=rating, text=text)
+    
     return redirect('doctor_detail', pk=doctor.id)
+
+@login_required
+def add_favorite(request, pk):
+    doctor = get_object_or_404(Doctor, pk=pk)
+    if Favorite.objects.filter(user=request.user, doctor=doctor).exists():
+        Favorite.objects.filter(user=request.user, doctor=doctor).delete()
+    else:
+        Favorite.objects.create(user=request.user, doctor=doctor)
+
+    return redirect('home')
+
+@login_required
+def my_favorites(request):
+    favorites = Favorite.objects.filter(user=request.user)
+    return render(request, 'clinic/favorites.html', {'favorites': favorites})

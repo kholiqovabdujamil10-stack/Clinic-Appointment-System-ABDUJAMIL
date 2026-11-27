@@ -142,6 +142,9 @@
                 <a href="{% url 'doctor_detail' doctor.id %}" class="doctor-button">
                     Подробнее о враче <span>→</span>
                 </a>
+                <a href="{% url 'add_favorite' doctor.id %}">
+                    ❤️ Избранное
+                </a>
             </div>
         </div>
         {% empty %}
@@ -208,7 +211,7 @@
 
 {% if request.GET.query or request.GET.specialization or request.GET.sort %}
 <script>
-    window.addEventListener('load', function() {
+    window.addEventListener('load', function () {
         document.getElementById('doctors').scrollIntoView({
             behavior: 'smooth'
         });
